@@ -72,16 +72,15 @@ public class UserContext : IUserContext
             throw new UnauthorizedException();
         }
 
-        Claim? claim = GetFirstIdClaim(user);
+        string? id = GetFirstIdValue(user);
 
-        if (claim == null || claim.Value.IsNullOrEmpty())
+        if (id == null)
         {
             _logger.LogWarning("User claim for object identifier is missing in GetId.");
             throw new UnauthorizedException();
         }
 
-        _cachedUserId = claim.Value;
-        return _cachedUserId;
+        return _cachedUserId = id;
     }
 
     public string? GetIdSafe()
@@ -92,13 +91,9 @@ public class UserContext : IUserContext
         HttpContext? httpContext = HttpContextAccessor.HttpContext;
         ClaimsPrincipal? user = httpContext?.User;
 
-        Claim? claim = user == null ? null : GetFirstIdClaim(user);
+        string? id = user == null ? null : GetFirstIdValue(user);
 
-        if (claim == null || claim.Value.IsNullOrEmpty())
-            return null;
-
-        _cachedUserId = claim.Value;
-        return _cachedUserId;
+        return _cachedUserId = id;
     }
 
     public string GetEmail()
@@ -218,14 +213,14 @@ public class UserContext : IUserContext
 
     public bool IsNotAdmin() => !IsAdmin();
 
-    private static Claim? GetFirstIdClaim(ClaimsPrincipal user)
+    private static string? GetFirstIdValue(ClaimsPrincipal user)
     {
         for (var i = 0; i < _idClaims.Length; i++)
         {
-            Claim? claim = user.FindFirst(_idClaims[i]);
+            string? value = user.FindFirst(_idClaims[i])?.Value;
 
-            if (claim?.Value.IsNullOrEmpty() == false)
-                return claim;
+            if (!string.IsNullOrEmpty(value))
+                return value;
         }
 
         return null;
