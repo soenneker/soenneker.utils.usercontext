@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Buffers;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
@@ -29,6 +30,7 @@ public class UserContext : IUserContext
     private const string _subjectClaim = "sub";
     private const string _emailClaim = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress";
     private const string _emptyGuid = "00000000-0000-0000-0000-000000000000";
+    private static readonly SearchValues<char> _jwtCharacters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.");
     private static readonly string[] _idClaims = [_objectIdentifierClaim, _oidClaim, ClaimTypes.NameIdentifier, _subjectClaim];
 
     public UserContext(IHttpContextAccessor httpContextAccessor, ILogger<UserContext> logger)
@@ -146,6 +148,12 @@ public class UserContext : IUserContext
         }
 
         string? headerValueString = authHeader[0];
+
+        // A single compact bearer token needs no general-purpose header parser.
+        const string prefix = "Bearer ";
+        if (headerValueString?.Length > prefix.Length && headerValueString.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+            !headerValueString.AsSpan(prefix.Length).ContainsAnyExcept(_jwtCharacters))
+            return _cachedJwt = headerValueString[prefix.Length..];
 
         if (AuthenticationHeaderValue.TryParse(headerValueString, out AuthenticationHeaderValue? headerValue) &&
             !headerValue.Parameter.IsNullOrEmpty())

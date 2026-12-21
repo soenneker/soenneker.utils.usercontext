@@ -54,4 +54,17 @@ public class UserContextTests : HostedUnitTest
 
         return new UserContext(new HttpContextAccessor {HttpContext = httpContext}, NullLogger<UserContext>.Instance);
     }
+
+    [Test]
+    public async ValueTask GetJwt_preserves_compact_tokens_and_general_header_parsing()
+    {
+        foreach (string header in new[] {"Bearer a_B-c.123.d", "bearer x.y.z", "Bearer   padded== ", "Basic ab=="})
+        {
+            IUserContext context = CreateUserContext();
+            context.HttpContextAccessor.HttpContext!.Request.Headers.Authorization = header;
+            string? expected = System.Net.Http.Headers.AuthenticationHeaderValue.Parse(header).Parameter;
+
+            await Assert.That(context.GetJwt()).IsEqualTo(expected);
+        }
+    }
 }
