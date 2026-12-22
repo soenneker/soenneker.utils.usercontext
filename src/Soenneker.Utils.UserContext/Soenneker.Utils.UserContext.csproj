@@ -44,8 +44,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Constants.Auth" Version="11.0.638" />
-        <PackageReference Include="Soenneker.Exceptions.Suite" Version="11.0.711" />
+        <PackageReference Include="Soenneker.Constants.Auth" Version="11.0.639" />
+        <PackageReference Include="Soenneker.Exceptions.Suite" Version="11.0.712" />
         <PackageReference Include="Soenneker.Extensions.String" Version="11.0.866" />
     </ItemGroup>
 
